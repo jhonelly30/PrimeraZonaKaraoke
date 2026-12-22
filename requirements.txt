@@ -1,0 +1,13 @@
+fastapi
+uvicorn
+python-multipart
+numpy
+scipy
+soundfile
+pillow
+imageio-ffmpeg
+faster-whisper
+onnxruntime
+demucs
+sf2utils
+audioop-lts; python_version >= "3.13"
