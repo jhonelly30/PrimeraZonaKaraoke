@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PrimeraZonaKaraoke — Estudio Profesional de Karaoke</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;800&family=Poppins:wght@500;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/styles.css?v=11" />
+</head>
+<body>
+  <!-- HEADER -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-logo">🎤</div>
+      <div>
+        <h1>PrimeraZonaKaraoke</h1>
+        <span class="brand-sub">Estudio Profesional de Karaoke con IA</span>
+      </div>
+    </div>
+
+    <div class="topbar-center">
+      <label class="song-title-wrap">
+        <span>Título:</span>
+        <input type="text" id="songTitleInput" value="Mi Karaoke" placeholder="Nombre de la canción..." />
+      </label>
+      <label class="btn btn-primary upload-btn">
+        <span>📁 Subir MP3 / Audio</span>
+        <input type="file" id="audioFileInput" accept=".mp3,.wav,.m4a,.flac,.ogg,audio/*" hidden />
+      </label>
+    </div>
+
+    <div class="topbar-actions">
+      <button id="exportLrcBtn" class="btn btn-ghost" disabled title="Descargar letra sincronizada .LRC">💾 .LRC</button>
+      <button id="exportMp3Btn" class="btn btn-secondary" disabled>🎵 Exportar MP3</button>
+      <div class="export-mp4-group">
+        <select id="exportResSelect" class="select-compact" title="Resolución de video">
+          <option value="720p">720p HD</option>
+          <option value="1080p">1080p Full HD</option>
+        </select>
+        <button id="exportMp4Btn" class="btn btn-accent" disabled>🎬 Exportar MP4</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- STATUS / PROGRESS BANNER -->
+  <div id="statusBar" class="status-bar hidden">
+    <div class="spinner"></div>
+    <span id="statusText">Procesando...</span>
+  </div>
+
+  <!-- MAIN 3-COLUMN STUDIO -->
+  <main class="studio-grid">
+    <!-- LEFT: MIXER DE STEMS -->
+    <section class="panel mixer-panel">
+      <div class="panel-header">
+        <h2>🎛️ Mezclador de Pistas</h2>
+      </div>
+
+      <div class="separate-box">
+        <label class="field-label">Motor de Separación</label>
+        <select id="sepModeSelect" class="select-full">
+          <option value="htdemucs_6s" selected>🏆 Demucs IA 6 Pistas (Con Guitarra)</option>
+          <option value="htdemucs">⚡ Demucs IA 4 Pistas (Más Rápido)</option>
+          <option value="htdemucs_ft">💎 Demucs IA Studio Pro (Máxima Calidad)</option>
+          <option value="onnx">🧠 IA MDX-Net (Voz / Instrumental)</option>
+          <option value="dsp">⚙️ DSP Espectral (Instantáneo)</option>
+        </select>
+        <button id="separateBtn" class="btn btn-primary btn-full" disabled>✨ Separar Voz e Instrumentos</button>
+      </div>
+
+      <div class="presets-box">
+        <span class="field-label">Modos Rápidos</span>
+        <div class="preset-grid">
+          <button class="btn-chip" data-preset="karaoke_coros">🎤 Karaoke (Con Coros)</button>
+          <button class="btn-chip" data-preset="karaoke">🔇 Karaoke (Sin Coros)</button>
+          <button class="btn-chip" data-preset="acapella">🗣️ Solo Voz</button>
+          <button class="btn-chip" data-preset="solocoros">👥 Solo Coros</button>
+          <button class="btn-chip" data-preset="original">🎧 Original</button>
+        </div>
+      </div>
+
+      <div class="stems-list">
+        <div class="stem-row" data-stem="vocals">
+          <div class="stem-top">
+            <span class="stem-name">🎤 Voz Principal</span>
+            <div class="stem-btns">
+              <button class="mini-btn mute-btn" title="Silenciar">M</button>
+              <button class="mini-btn solo-btn" title="Solo">S</button>
+              <span class="stem-val">0%</span>
+            </div>
+          </div>
+          <input type="range" class="stem-slider" min="0" max="150" value="0" disabled />
+        </div>
+
+        <div class="stem-row" data-stem="backing">
+          <div class="stem-top">
+            <span class="stem-name">👥 Coros</span>
+            <div class="stem-btns">
+              <button class="mini-btn mute-btn" title="Silenciar">M</button>
+              <button class="mini-btn solo-btn" title="Solo">S</button>
+              <span class="stem-val">100%</span>
+            </div>
+          </div>
+          <input type="range" class="stem-slider" min="0" max="150" value="100" disabled />
+        </div>
+
+        <div class="stem-row" data-stem="drums">
+          <div class="stem-top">
+            <span class="stem-name">🥁 Batería</span>
+            <div class="stem-btns">
+              <button class="mini-btn mute-btn" title="Silenciar">M</button>
+              <button class="mini-btn solo-btn" title="Solo">S</button>
+              <span class="stem-val">100%</span>
+            </div>
+          </div>
+          <input type="range" class="stem-slider" min="0" max="150" value="100" disabled />
+        </div>
+
+        <div class="stem-row" data-stem="bass">
+          <div class="stem-top">
+            <span class="stem-name">🎸 Bajo</span>
+            <div class="stem-btns">
+              <button class="mini-btn mute-btn" title="Silenciar">M</button>
+              <button class="mini-btn solo-btn" title="Solo">S</button>
+              <span class="stem-val">100%</span>
+            </div>
+          </div>
+          <input type="range" class="stem-slider" min="0" max="150" value="100" disabled />
+        </div>
+
+        <div class="stem-row" data-stem="guitar">
+          <div class="stem-top">
+            <span class="stem-name">🪕 Guitarra</span>
+            <div class="stem-btns">
+              <button class="mini-btn mute-btn" title="Silenciar">M</button>
+              <button class="mini-btn solo-btn" title="Solo">S</button>
+              <span class="stem-val">100%</span>
+            </div>
+          </div>
+          <input type="range" class="stem-slider" min="0" max="150" value="100" disabled />
+        </div>
+
+        <div class="stem-row" data-stem="other">
+          <div class="stem-top">
+            <span class="stem-name">🎹 Instrumentos</span>
+            <div class="stem-btns">
+              <button class="mini-btn mute-btn" title="Silenciar">M</button>
+              <button class="mini-btn solo-btn" title="Solo">S</button>
+              <span class="stem-val">100%</span>
+            </div>
+          </div>
+          <input type="range" class="stem-slider" min="0" max="150" value="100" disabled />
+        </div>
+      </div>
+
+      <div class="pitch-box">
+        <div class="stem-top">
+          <span class="field-label">🎼 Tono al Exportar (Semitonos)</span>
+          <span id="pitchVal" class="stem-val">0</span>
+        </div>
+        <input type="range" id="pitchSlider" min="-6" max="6" step="1" value="0" />
+      </div>
+    </section>
+
+    <!-- CENTER: STAGE & PLAYER -->
+    <section class="panel stage-panel">
+      <div class="stage-wrapper">
+        <div id="karaokeStage" class="karaoke-stage">
+          <img id="stageBgImg" class="stage-bg-media hidden" alt="Fondo" />
+          <video id="stageBgVideo" class="stage-bg-media hidden" loop muted playsinline></video>
+          <div id="stageDimLayer" class="stage-dim-layer"></div>
+
+          <div class="stage-watermark">PrimeraZonaKaraoke</div>
+
+          <div id="lyricsOverlay" class="lyrics-overlay pos-bottom">
+            <div class="karaoke-line current">
+              Sube un archivo MP3 para comenzar tu karaoke
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TRANSPORT & WAVEFORM -->
+      <div class="transport-box">
+        <canvas id="waveformCanvas" width="900" height="72"></canvas>
+        <div class="transport-controls">
+          <div class="transport-left">
+            <button id="rewBtn" class="btn btn-ghost" disabled title="-5 segundos">⏪ 5s</button>
+            <button id="playPauseBtn" class="btn btn-primary btn-play" disabled>▶ Reproducir</button>
+            <button id="stopBtn" class="btn btn-ghost" disabled>⏹</button>
+            <button id="fwdBtn" class="btn btn-ghost" disabled title="+5 segundos">5s ⏩</button>
+          </div>
+          <div class="time-readout">
+            <span id="currentTimeLabel">00:00</span> / <span id="durationLabel">00:00</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- RIGHT: LYRICS & STYLE TABS -->
+    <section class="panel right-panel">
+      <div class="tabs-bar">
+        <button class="tab-btn active" data-tab="lyricsTab">📝 Letras</button>
+        <button class="tab-btn" data-tab="coverTab">🥁 Cover / Ritmo</button>
+        <button class="tab-btn" data-tab="styleTab">🎨 Estilo</button>
+      </div>
+
+      <!-- TAB 1: LYRICS & SYNC -->
+      <div id="lyricsTab" class="tab-content active">
+        <div class="sync-toolbar">
+          <div class="sync-row">
+            <select id="whisperModelSelect" class="select-compact" title="Modelo IA">
+              <option value="tiny">IA Rápida (tiny)</option>
+              <option value="base" selected>IA Equilibrada (base)</option>
+              <option value="small">IA Precisa (small)</option>
+            </select>
+            <select id="whisperLangSelect" class="select-compact" title="Idioma">
+              <option value="auto">Idioma: Auto</option>
+              <option value="es">Español</option>
+              <option value="en">Inglés</option>
+              <option value="pt">Portugués</option>
+            </select>
+            <button id="autoSyncBtn" class="btn btn-accent" disabled>🤖 Auto-Letra IA</button>
+          </div>
+
+          <div class="sync-row">
+            <button id="pasteLyricsBtn" class="btn btn-secondary btn-sm" disabled>📋 Pegar Letra</button>
+            <label class="btn btn-secondary btn-sm">
+              <span>📂 Importar .LRC</span>
+              <input type="file" id="lrcFileInput" accept=".lrc,.txt" hidden disabled />
+            </label>
+            <button id="tapSyncToggleBtn" class="btn btn-ghost btn-sm" disabled>⏱️ Tap-to-Sync</button>
+          </div>
+
+          <div id="tapSyncBar" class="tap-sync-bar hidden">
+            <span>Reproduce la canción y presiona <strong>Espacio</strong> o clic al iniciar cada línea:</span>
+            <button id="tapMarkBtn" class="btn btn-accent btn-sm">👇 Marcar Línea Actual</button>
+          </div>
+
+          <div class="offset-row">
+            <span>Ajuste Global:</span>
+            <button class="mini-btn offset-btn" data-delta="-0.5">-0.5s</button>
+            <button class="mini-btn offset-btn" data-delta="-0.1">-0.1s</button>
+            <button class="mini-btn offset-btn" data-delta="0.1">+0.1s</button>
+            <button class="mini-btn offset-btn" data-delta="0.5">+0.5s</button>
+            <button id="addLineBtn" class="mini-btn add-line-btn" disabled title="Agregar línea">+ Línea</button>
+          </div>
+        </div>
+
+        <div id="lyricsEditorList" class="lyrics-editor-list">
+          <div class="empty-hint">
+            Aquí aparecerán las líneas sincronizadas. Puedes generarlas automáticamente con IA, pegar tu letra o importar un archivo .LRC.
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 2: COVER / RITMO / GÉNERO -->
+      <div id="coverTab" class="tab-content">
+        <div class="style-section">
+          <h3>Transformar Estilo / Género</h3>
+          <p class="modal-hint">Crea una versión cover cambiando el ritmo, la batería y el color instrumental de tu MP3.</p>
+
+          <div class="bpm-banner">
+            <span>BPM Detectado: <strong id="origBpmLabel">--</strong></span>
+            <span>Nuevo BPM: <strong id="targetBpmLabel">--</strong></span>
+          </div>
+
+          <label class="field-label">Elige un Género / Estilo</label>
+          <div class="genre-grid" id="genreGrid">
+            <button class="genre-card active" data-genre="original" data-bpm="">🎧 Original</button>
+            <button class="genre-card" data-genre="cumbia_nortena" data-bpm="96">🤠 Cumbia Norteña</button>
+            <button class="genre-card" data-genre="cumbia_texana" data-bpm="100">⭐ Cumbia Texana</button>
+            <button class="genre-card" data-genre="cumbia_sonora" data-bpm="98">🎺 Cumbia Sonora</button>
+            <button class="genre-card" data-genre="cumbia" data-bpm="98">🌴 Cumbia Tropical</button>
+            <button class="genre-card" data-genre="banda" data-bpm="112">🥁 Banda Sinaloense</button>
+            <button class="genre-card" data-genre="mariachi" data-bpm="104">🎻 Mariachi</button>
+            <button class="genre-card" data-genre="latin_pop" data-bpm="108">🌟 Latin Pop</button>
+            <button class="genre-card" data-genre="balada_pop" data-bpm="76">💖 Balada Pop</button>
+            <button class="genre-card" data-genre="reggaeton" data-bpm="94">🔥 Reggaetón</button>
+            <button class="genre-card" data-genre="salsa" data-bpm="106">💃 Salsa</button>
+            <button class="genre-card" data-genre="bachata" data-bpm="122">🌹 Bachata</button>
+            <button class="genre-card" data-genre="rock" data-bpm="116">🎸 Rock</button>
+            <button class="genre-card" data-genre="metal" data-bpm="134">🤘 Metal</button>
+            <button class="genre-card" data-genre="edm" data-bpm="126">⚡ Electrónica</button>
+            <button class="genre-card" data-genre="synthwave" data-bpm="114">🌆 Synthwave 80s</button>
+            <button class="genre-card" data-genre="trap" data-bpm="136">🎧 Trap / 808</button>
+            <button class="genre-card" data-genre="jazz" data-bpm="108">🎷 Jazz / Bossa</button>
+            <button class="genre-card" data-genre="acustico" data-bpm="88">🪕 Acústico</button>
+            <button class="genre-card" data-genre="lofi" data-bpm="80">☕ Lo-Fi Chill</button>
+          </div>
+
+          <div class="loop-upload-box">
+            <label class="btn btn-secondary btn-sm btn-full">
+              <span>🥁 Subir Loop de Batería Real (.wav/.mp3)</span>
+              <input type="file" id="customLoopInput" accept=".wav,.mp3,.ogg,.m4a,audio/*" hidden disabled />
+            </label>
+            <div id="customLoopStatus" class="hidden" style="display:flex;align-items:center;justify-content:space-between;font-size:0.76rem;color:#34d399;margin-top:4px;">
+              <span id="customLoopLabel">Loop activo</span>
+              <button id="clearLoopBtn" class="mini-btn" style="color:#f87171">Quitar</button>
+            </div>
+          </div>
+
+          <label class="field-label" style="margin-top:4px;">Prompt Personalizado (Órdenes Adicionales)</label>
+          <textarea id="coverPromptInput" class="cover-prompt-box" rows="2" placeholder="Ej: Estilo cumbia norteña a 102 BPM con mucho bajo y voz con eco..."></textarea>
+
+          <div class="form-grid">
+            <label>Velocidad / BPM (<span id="bpmSliderVal">100</span> BPM)
+              <input type="range" id="targetBpmSlider" min="65" max="155" step="1" value="100" />
+            </label>
+            <label>Intensidad del Estilo (<span id="intensityVal">80</span>%)
+              <input type="range" id="remixIntensitySlider" min="20" max="100" step="5" value="80" />
+            </label>
+          </div>
+
+          <div class="checkbox-row" style="flex-direction:column;gap:8px;">
+            <label><input type="checkbox" id="replaceDrumsCheck" checked /> Reemplazar batería original con ritmo del género</label>
+            <label><input type="checkbox" id="scaleLyricsCheck" checked /> Reajustar tiempos de la letra al nuevo BPM</label>
+          </div>
+
+          <div class="cover-actions">
+            <button id="generateCoverBtn" class="btn btn-primary btn-full" disabled>🔥 Generar Versión Cover</button>
+
+            <div id="coverPlayerCard" class="cover-preview-box hidden">
+              <div class="cover-player-head">
+                <span class="field-label">🎧 Reproductor del Cover</span>
+                <span id="coverActiveLabel" class="cover-badge">--</span>
+              </div>
+              <div id="coverVersionsList" class="cover-versions-list"></div>
+              <div class="cover-voice-toggle">
+                <button id="coverPlayKaraokeBtn" class="mini-btn active-solo">🎤 Solo Pista (Sin Voz)</button>
+                <button id="coverPlayFullBtn" class="mini-btn">🗣️ Con Voz</button>
+              </div>
+              <audio id="coverStudioAudio" controls style="width:100%;height:36px;"></audio>
+              <button id="promoteCoverBtn" class="btn btn-accent btn-full">🚀 Enviar como Pista Principal del Karaoke</button>
+            </div>
+
+            <button id="revertOriginalBtn" class="btn btn-ghost btn-full hidden">↩️ Volver a Versión Original</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 3: STYLE & BACKGROUND -->
+      <div id="styleTab" class="tab-content">
+        <div class="style-section">
+          <h3>Tipografía y Colores</h3>
+          <div class="form-grid">
+            <label>Fuente
+              <select id="fontFamilySelect">
+                <option value="Montserrat">Montserrat</option>
+                <option value="Poppins">Poppins</option>
+                <option value="Arial">Arial</option>
+                <option value="Impact">Impact</option>
+                <option value="Georgia">Georgia</option>
+                <option value="Verdana">Verdana</option>
+                <option value="Trebuchet MS">Trebuchet MS</option>
+              </select>
+            </label>
+            <label>Tamaño (<span id="fontSizeVal">46</span>px)
+              <input type="range" id="fontSizeSlider" min="26" max="80" value="46" />
+            </label>
+          </div>
+
+          <div class="form-grid">
+            <label>Color Cantado (Activo)
+              <input type="color" id="activeColorInput" value="#FFD700" />
+            </label>
+            <label>Color Por Cantar
+              <input type="color" id="inactiveColorInput" value="#FFFFFF" />
+            </label>
+            <label>Color Contorno
+              <input type="color" id="outlineColorInput" value="#000000" />
+            </label>
+          </div>
+
+          <div class="form-grid">
+            <label>Contorno (<span id="outlineWidthVal">3</span>px)
+              <input type="range" id="outlineWidthSlider" min="0" max="8" value="3" />
+            </label>
+            <label>Posición
+              <select id="positionSelect">
+                <option value="bottom" selected>Abajo</option>
+                <option value="center">Centro</option>
+                <option value="top">Arriba</option>
+              </select>
+            </label>
+            <label>Animación
+              <select id="highlightModeSelect">
+                <option value="sweep" selected>Barrido Fluido</option>
+                <option value="instant">Palabra por Palabra</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="form-grid">
+            <label>Líneas en Pantalla
+              <select id="visibleLinesSelect">
+                <option value="1">1 Línea</option>
+                <option value="2">2 Líneas</option>
+                <option value="3" selected>3 Líneas</option>
+                <option value="4">4 Líneas</option>
+              </select>
+            </label>
+            <label>Modo de Avance
+              <select id="scrollModeSelect">
+                <option value="scrolling" selected>Deslizamiento Continuo</option>
+                <option value="page">Bloques / Páginas Fijas</option>
+                <option value="active_top">1 Activa Grande + Siguientes</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="checkbox-row">
+            <label><input type="checkbox" id="boldCheck" checked /> Negrita</label>
+            <label><input type="checkbox" id="italicCheck" /> Cursiva</label>
+          </div>
+        </div>
+
+        <div class="style-section">
+          <h3>Fondo del Karaoke</h3>
+          <div class="form-grid">
+            <label>Tipo de Fondo
+              <select id="bgTypeSelect">
+                <option value="gradient" selected>Degradado</option>
+                <option value="solid">Color Sólido</option>
+                <option value="image">Imagen Personalizada</option>
+                <option value="video">Video Personalizado</option>
+              </select>
+            </label>
+            <label>Color 1
+              <input type="color" id="bgColor1Input" value="#0f172a" />
+            </label>
+            <label>Color 2
+              <input type="color" id="bgColor2Input" value="#3b0764" />
+            </label>
+          </div>
+
+          <div class="bg-upload-row">
+            <label class="btn btn-secondary btn-full">
+              <span>🖼️ / 🎬 Subir Imagen o Video de Fondo</span>
+              <input type="file" id="bgMediaInput" accept="image/*,video/*" hidden disabled />
+            </label>
+          </div>
+
+          <div class="form-grid">
+            <label>Desenfoque (<span id="bgBlurVal">0</span>px)
+              <input type="range" id="bgBlurSlider" min="0" max="20" value="0" />
+            </label>
+            <label>Oscurecer Fondo (<span id="bgDimVal">35</span>%)
+              <input type="range" id="bgDimSlider" min="0" max="85" value="35" />
+            </label>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- MODAL PEGAR LETRA -->
+  <div id="pasteModal" class="modal hidden">
+    <div class="modal-card">
+      <h3>📋 Pegar Letra de la Canción</h3>
+      <p class="modal-hint">Pega la letra (una línea por verso). La alinearemos automáticamente con las partes cantadas de la canción y luego podrás ajustarla.</p>
+      <textarea id="pasteTextarea" rows="12" placeholder="Escribe o pega aquí la letra línea por línea..."></textarea>
+      <div class="modal-actions">
+        <button id="cancelPasteBtn" class="btn btn-ghost">Cancelar</button>
+        <button id="confirmPasteBtn" class="btn btn-primary">Alinear Letra</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL INSTALADOR / CONEXIÓN AUTÓNOMA -->
+  <div id="setupModal" class="modal hidden">
+    <div class="modal-card">
+      <h3>🚀 Conectar Motor de PrimeraZonaKaraoke</h3>
+      <p class="modal-hint">
+        Para separar voz, coros, guitarra y generar Covers/MP4 con IA, este dispositivo necesita el <b>Motor Local de PrimeraZonaKaraoke</b> ejecutándose en <code>127.0.0.1:8765</code>.
+      </p>
+      <div style="background:#0b101b;border:1px solid var(--border);border-radius:10px;padding:12px;font-size:0.83rem;line-height:1.5;">
+        <div><b>¿Es tu primera vez en esta PC?</b></div>
+        <div style="color:var(--text-muted);margin-top:4px;">
+          Descarga y ejecuta el instalador automático. Si ya lo tienes instalado en esta PC, solo ábrelo desde tu acceso directo del Escritorio o vuelve a ejecutarlo (no descargará nada de nuevo).
+        </div>
+      </div>
+      <div class="modal-actions" style="flex-wrap:wrap;justify-content:space-between;">
+        <button id="browserOnlyBtn" class="btn btn-ghost">⚡ Modo Navegador (Sin Instalar)</button>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button id="retryBackendBtn" class="btn btn-secondary">🔄 Reintentar</button>
+          <button id="downloadInstallerBtn" class="btn btn-accent">⬇️ Descargar Instalador (Windows)</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="/static/app.js?v=11"></script>
+</body>
+</html>
